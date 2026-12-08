@@ -4,6 +4,8 @@
 
 Built for the **Long Tail: A Solana Hackathon** by CoinGecko API × Superteam, in the **Trading & Financial Markets with CoinGecko Data** track. Build window 1–15 Dec 2026.
 
+**Live app:** https://exit-liquidity-xray.vercel.app · **Repo:** https://github.com/bolajiev/exit-liquidity-xray · **Demo video:** [`docs/demo.mp4`](docs/demo.mp4)
+
 ## Why this idea
 
 Portfolio trackers mark holdings at the last price. That price is only valid for small sells. A $300k position in a $4M pool cannot exit at the mark: our live check found a **32% executable price impact** on a $300k TRUMP sell, while the same size in SOL cost ~0.01%.

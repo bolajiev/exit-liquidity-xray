@@ -16,7 +16,7 @@
 
 **Recommendation in one sentence:** build a polished, deterministic **Solana portfolio exit-liquidity analyzer** for the Trading track, with a shareable "paper value vs realizable value" card, and use the official recipes only as API references.
 
-**Build status (8 Dec):** the MVP is implemented in [`../app/`](../app/README.md) — zero-dependency Node server, wallet/token/sample modes, exit curves, risk flags, share card, methodology, 16 passing unit tests, and all three API modes verified against live data.
+**Build status (8 Dec):** the MVP is implemented in [`../app/`](../app/README.md) — zero-dependency Node server, wallet/token/sample modes, exit curves, risk flags, share card, methodology, 16 passing unit tests, and all three API modes verified against live data. Deployed to https://exit-liquidity-xray.vercel.app with the Analyst key set server-side on Vercel; production `/api/health` reports `coingecko-analyst` and a live sample analysis returned zero notices.
 
 ---
 

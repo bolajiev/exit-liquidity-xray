@@ -33,6 +33,20 @@ npm start                     # loads .env automatically via --env-file-if-exist
 
 With a key, wallet balances and token/pool/holder data come from `https://pro-api.coingecko.com/api/v3` using the `x-cg-pro-api-key` header. Without one the app still works end to end via CoinGecko's public **GeckoTerminal** API, Solana public RPC, and Jupiter prices. The status pill in the header shows which mode is active. Set `DISABLE_JUPITER=1` to skip live executable quotes.
 
+## Deploy to Vercel
+
+The app is Vercel-ready: `api/index.mjs` exports the same `handleRequest` used locally, and `vercel.json` rewrites all routes to it.
+
+```bash
+cd app
+npx vercel login          # one-time, needs a browser/account
+npx vercel link
+npx vercel env add COINGECKO_API_KEY production   # server-side only; never commit it
+npx vercel --prod
+```
+
+Set `COINGECKO_API_KEY` in the Vercel project's environment variables. Leave `.env` out of git (it is gitignored). Without a key the deployed app still works via the public fallback. Hobby function duration is adequate for warm cached requests; the first cold sample analysis can take ~10s, so `vercel.json` requests 30s.
+
 ## How CoinGecko API is used
 
 CoinGecko data is the core of the product, not decoration:
@@ -82,6 +96,8 @@ Verified with a working **CoinGecko Analyst key** — all market data from `pro-
 | JUP | $50,000 | $49,028 | $49,651 | 1.94% |
 
 Real-wallet check with Analyst balances: a 12-position wallet worth **$296.3M** produced a modeled exit cost of **5.14%**, with RAY/SLERF positions at ~29% and SOL at 2.5% — the portfolio-level contrast the product is built to surface.
+
+**Demo video:** [`docs/demo.mp4`](docs/demo.mp4) (1:48, natural neural voiceover, subtitles, real browser footage). Script and voice notes: [`docs/DEMO.md`](docs/DEMO.md).
 
 Screenshots (captured from the running app with headless Chromium, no browser errors):
 [`docs/01-landing.png`](docs/01-landing.png) ·

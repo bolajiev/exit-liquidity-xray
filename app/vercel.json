@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "memory": 1024
+    }
+  },
+  "rewrites": [
+    { "source": "/api/health", "destination": "/api/index" },
+    { "source": "/api/analyze", "destination": "/api/index" },
+    { "source": "/api/exit-plan", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/api/index" }
+  ]
+}

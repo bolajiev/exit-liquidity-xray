@@ -1,0 +1,15 @@
+{
+  "name": "exit-liquidity-xray",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Solana portfolio exit-liquidity analyzer built for the Long Tail hackathon (Trading & Financial Markets track).",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --watch --env-file-if-exists=.env server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

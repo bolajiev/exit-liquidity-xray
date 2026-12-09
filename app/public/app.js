@@ -1,7 +1,20 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const state = { mode: "sample", result: null, selected: 0 };
+const state = { mode: "sample", result: null, selected: -1 };
+
+const VIEWS = ["home", "analyze", "method"];
+function currentView() {
+  const hash = location.hash;
+  if (hash.startsWith("#/analyze")) return "analyze";
+  if (hash.startsWith("#/method")) return "method";
+  return "home";
+}
+function applyRoute() {
+  const active = currentView();
+  VIEWS.forEach((view) => { $(`#view-${view}`).hidden = view !== active; });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 
 const usdFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const esc = (value) =>
@@ -419,4 +432,6 @@ $("#connectBtn").addEventListener("click", async () => {
   }
 });
 
+window.addEventListener("hashchange", applyRoute);
+applyRoute();
 checkStatus();

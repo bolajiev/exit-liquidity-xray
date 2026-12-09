@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="masthead">
-      <a class="wordmark" href="#top" aria-label="Exit Liquidity X-Ray home">
+      <a class="wordmark" href="#/" aria-label="Exit Liquidity X-Ray home">
         <span class="mark" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="24" height="24">
             <path d="M4 14h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -24,8 +24,8 @@
         <span>Exit Liquidity <b>X-Ray</b></span>
       </a>
       <nav aria-label="Primary">
-        <a href="#analyze">Analyze</a>
-        <a href="#method">How it works</a>
+        <a href="#/analyze">Analyzer</a>
+        <a href="#/method">How it works</a>
         <a href="https://superteam.fun/earn/hackathon/long-tail" target="_blank" rel="noopener">Long Tail 2026</a>
       </nav>
       <div class="source-state" id="statusPill" title="Live data source">
@@ -37,51 +37,59 @@
       </div>
     </header>
 
-    <main id="top">
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="context">Long Tail hackathon, Trading and financial markets</p>
-          <h1>A price is not<br />an exit.</h1>
-          <p class="lede">
-            Your portfolio tracker multiplies a balance by the last trade. That only works for small sells.
-            This tool shows what your Solana holdings would actually return if you sold them today — and
-            which bags to sell first when you need cash.
-          </p>
-          <a class="text-action" href="#analyze">Run the analysis</a>
+    <main>
+      <section id="view-home" class="view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="context">Long Tail hackathon, Trading and financial markets</p>
+            <h1>A price is not<br />an exit.</h1>
+            <p class="lede">
+              Your portfolio tracker multiplies a balance by the last trade. That only works for small sells.
+              This tool shows what your Solana holdings would actually return if you sold them today — and
+              which bags to sell first when you need cash.
+            </p>
+            <a class="primary action-link" href="#/analyze">Open the analyzer</a>
+          </div>
+
+          <div class="depth-gauge" aria-label="Portfolio depth: paper value versus realizable value">
+            <div class="gauge-top">
+              <span>Paper value</span>
+              <strong id="heroPaper">$750,000</strong>
+            </div>
+            <div class="gauge-ruler" aria-hidden="true">
+              <div class="gauge-fill" id="gaugeFill" style="width:90%"></div>
+              <div class="gauge-loss" id="gaugeLoss" style="width:10%"></div>
+              <div class="gauge-ticks"></div>
+            </div>
+            <div class="gauge-bottom">
+              <span>Realizable <strong id="heroReal">$675,000</strong></span>
+              <span class="loss-label" id="heroCost">about 10% lost to exit</span>
+            </div>
+            <p class="gauge-note">The marked slice is not there when you sell. That is the whole problem.</p>
+          </div>
         </div>
 
-        <div class="depth-gauge" aria-label="Portfolio depth: paper value versus realizable value">
-          <div class="gauge-top">
-            <span>Paper value</span>
-            <strong id="heroPaper">—</strong>
-          </div>
-          <div class="gauge-ruler" aria-hidden="true">
-            <div class="gauge-fill" id="gaugeFill"></div>
-            <div class="gauge-loss" id="gaugeLoss"></div>
-            <div class="gauge-ticks"></div>
-          </div>
-          <div class="gauge-bottom">
-            <span>Realizable <strong id="heroReal">—</strong></span>
-            <span class="loss-label" id="heroCost">—</span>
-          </div>
-          <p class="gauge-note">The marked slice is not there when you sell. That is the whole problem.</p>
+        <div class="home-story">
+          <ol class="journey">
+            <li><span>01</span><b>See the gap</b> — paper value versus what you can actually sell.</li>
+            <li><span>02</span><b>Decide what to sell</b> — raise cash from the cheapest positions first.</li>
+            <li><span>03</span><b>Understand why</b> — pool depth, holder concentration and a live quote.</li>
+          </ol>
+          <p class="home-footnote">Built on CoinGecko Solana data with a Jupiter executable cross-check. Not financial advice.</p>
         </div>
       </section>
 
-      <section class="analyze" id="analyze">
-        <ol class="journey" aria-label="How this works">
-          <li><span>01</span> See the gap</li>
-          <li><span>02</span> Decide what to sell</li>
-          <li><span>03</span> Understand why</li>
-        </ol>
-
-        <div class="controls">
-          <div class="control-head">
-            <h2>Start an analysis</h2>
-            <label class="quote-toggle">
-              <input type="checkbox" id="includeQuote" checked />
-              <span>Cross-check with a live Jupiter quote</span>
-            </label>
+      <section id="view-analyze" class="view" hidden>
+        <div class="app-bar">
+          <div class="app-bar-top">
+            <h2>Analyzer</h2>
+            <div class="app-bar-meta">
+              <label class="quote-toggle">
+                <input type="checkbox" id="includeQuote" checked />
+                <span>Cross-check with a live Jupiter quote</span>
+              </label>
+              <a class="quiet-link" href="#/">Back to overview</a>
+            </div>
           </div>
 
           <div class="tabs" role="tablist" aria-label="Analysis mode">
@@ -115,61 +123,61 @@
 
           <div class="error" id="errorBox" role="alert" hidden></div>
         </div>
+
+        <section id="results" hidden>
+          <div class="section-bar">
+            <h2>Results</h2>
+            <span id="metaLine"></span>
+          </div>
+
+          <div class="summary-strip" id="summaryCards"></div>
+          <div class="notices" id="notices" hidden></div>
+
+          <div class="plan-bar">
+            <div class="plan-intro">
+              <h3>Need to raise cash?</h3>
+              <p>We sell the cheapest positions first and show exactly what you would receive.</p>
+            </div>
+            <div class="plan-actions">
+              <input id="targetInput" type="number" min="1" step="1000" placeholder="Amount in USD" aria-label="Amount of USD to raise" />
+              <button class="secondary" id="planBtn">Build exit plan</button>
+            </div>
+          </div>
+          <div class="plan-result" id="planResult" hidden></div>
+
+          <div class="holdings-block">
+            <div class="table-head">
+              <h3>Holdings</h3>
+              <span>Select a row to see its exit curve</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Token</th><th>Paper</th><th>Realizable</th><th>Exit cost</th><th>Pool TVL</th><th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="holdingsBody"></tbody>
+              </table>
+            </div>
+            <div class="detail-drawer" id="detailCard" hidden></div>
+          </div>
+
+          <div class="results-foot">
+            <button class="secondary" id="shareBtn">Download share card</button>
+            <span class="attribution">
+              <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>,
+              <span id="gtFooter"><a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">on-chain data by GeckoTerminal</a> in public mode,</span>
+              quotes by Jupiter
+            </span>
+          </div>
+        </section>
       </section>
 
-      <section id="results" hidden>
-        <div class="section-bar">
-          <h2>The X-Ray</h2>
-          <span id="metaLine"></span>
-        </div>
-
-        <div class="summary-strip" id="summaryCards"></div>
-        <div class="notices" id="notices" hidden></div>
-
-        <div class="plan-bar">
-          <div class="plan-intro">
-            <h3>Need to raise cash?</h3>
-            <p>We sell the cheapest positions first and show exactly what you would receive.</p>
-          </div>
-          <div class="plan-actions">
-            <input id="targetInput" type="number" min="1" step="1000" placeholder="Amount in USD" aria-label="Amount of USD to raise" />
-            <button class="secondary" id="planBtn">Build exit plan</button>
-          </div>
-        </div>
-        <div class="plan-result" id="planResult" hidden></div>
-
-        <div class="holdings-block">
-          <div class="table-head">
-            <h3>Holdings</h3>
-            <span>Select a row to see its exit curve</span>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Token</th><th>Paper</th><th>Realizable</th><th>Exit cost</th><th>Pool TVL</th><th>Risk</th>
-                </tr>
-              </thead>
-              <tbody id="holdingsBody"></tbody>
-            </table>
-          </div>
-          <div class="detail-drawer" id="detailCard" hidden></div>
-        </div>
-
-        <div class="results-foot">
-          <button class="secondary" id="shareBtn">Download share card</button>
-          <span class="attribution">
-            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>,
-            <span id="gtFooter"><a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">on-chain data by GeckoTerminal</a> in public mode,</span>
-            quotes by Jupiter
-          </span>
-        </div>
-      </section>
-
-      <section id="method" class="method">
-        <div class="section-bar">
+      <section id="view-method" class="view" hidden>
+        <div class="section-bar method-bar">
           <h2>How the number is made</h2>
-          <span>Read this before trusting it</span>
+          <a class="quiet-link" href="#/analyze">Open the analyzer</a>
         </div>
         <div class="method-grid">
           <article>

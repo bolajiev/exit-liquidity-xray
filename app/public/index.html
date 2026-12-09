@@ -3,37 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Exit Liquidity X-Ray — what is your Solana portfolio really worth?</title>
+    <title>Exit Liquidity X-Ray — a price is not an exit</title>
     <meta
       name="description"
-      content="Connect a Solana wallet and see what your portfolio is actually worth if you sold today. Built with CoinGecko API data for the Long Tail hackathon."
+      content="See what your Solana portfolio is actually worth if you tried to sell it today. Built with CoinGecko API data for the Long Tail hackathon."
     />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="page-grid" aria-hidden="true"></div>
-
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Exit Liquidity X-Ray home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28">
-            <path d="M4 6h13a11 11 0 1 1-11 11V6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
-            <path d="M9 20.5h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-            <circle cx="21" cy="12" r="1.8" fill="currentColor" />
+    <header class="masthead">
+      <a class="wordmark" href="#top" aria-label="Exit Liquidity X-Ray home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24">
+            <path d="M4 14h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M7 9h14M10 19h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5" />
+            <circle cx="14" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
         </span>
-        <span class="brand-text">EXIT<span>LIQUIDITY</span><em>X-RAY</em></span>
+        <span>Exit Liquidity <b>X-Ray</b></span>
       </a>
-      <nav>
+      <nav aria-label="Primary">
         <a href="#analyze">Analyze</a>
-        <a href="#methodology">Method</a>
-        <a href="https://superteam.fun/earn/hackathon/long-tail" target="_blank" rel="noopener">Long Tail 2026 ↗</a>
+        <a href="#method">How it works</a>
+        <a href="https://superteam.fun/earn/hackathon/long-tail" target="_blank" rel="noopener">Long Tail 2026</a>
       </nav>
-      <div class="status-pill" id="statusPill" title="Live data source">
-        <span class="status-dot"></span><span id="statusText">checking data source…</span>
+      <div class="source-state" id="statusPill" title="Live data source">
+        <span class="pulse" aria-hidden="true"></span><span id="statusText">checking data source</span>
       </div>
-      <div class="attrib-links">
+      <div class="credits">
         <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>
         <a id="gtCredit" href="https://www.geckoterminal.com/" target="_blank" rel="noopener" hidden>On-chain data by GeckoTerminal</a>
       </div>
@@ -41,139 +39,163 @@
 
     <main id="top">
       <section class="hero">
-        <p class="eyebrow">COINGECKO API × SUPERTEAM · TRADING &amp; FINANCIAL MARKETS</p>
-        <h1>Your portfolio tracker<br /><span>is lying to you.</span></h1>
-        <p class="lede">
-          It marks your bags at the last trade. That price is only real for small sells.
-          Exit Liquidity X-Ray shows what your Solana portfolio is <strong>actually worth</strong>
-          if you tried to sell it today — using CoinGecko pool, token and wallet data plus a live
-          Jupiter executable quote.
-        </p>
-        <div class="hero-strip" id="heroStrip">
-          <div><span class="strip-label">Paper value</span><strong id="heroPaper">—</strong></div>
-          <div><span class="strip-label">Realizable</span><strong id="heroReal" class="green">—</strong></div>
-          <div><span class="strip-label">Exit cost</span><strong id="heroCost" class="red">—</strong></div>
+        <div class="hero-copy">
+          <p class="context">Long Tail hackathon, Trading and financial markets</p>
+          <h1>A price is not<br />an exit.</h1>
+          <p class="lede">
+            Your portfolio tracker multiplies a balance by the last trade. That only works for small sells.
+            This tool shows what your Solana holdings would actually return if you sold them today — and
+            which bags to sell first when you need cash.
+          </p>
+          <a class="text-action" href="#analyze">Run the analysis</a>
         </div>
-        <a class="scroll-cue" href="#analyze">Run the X-Ray <span aria-hidden="true">↓</span></a>
+
+        <div class="depth-gauge" aria-label="Portfolio depth: paper value versus realizable value">
+          <div class="gauge-top">
+            <span>Paper value</span>
+            <strong id="heroPaper">—</strong>
+          </div>
+          <div class="gauge-ruler" aria-hidden="true">
+            <div class="gauge-fill" id="gaugeFill"></div>
+            <div class="gauge-loss" id="gaugeLoss"></div>
+            <div class="gauge-ticks"></div>
+          </div>
+          <div class="gauge-bottom">
+            <span>Realizable <strong id="heroReal">—</strong></span>
+            <span class="loss-label" id="heroCost">—</span>
+          </div>
+          <p class="gauge-note">The marked slice is not there when you sell. That is the whole problem.</p>
+        </div>
       </section>
 
-      <section class="console" id="analyze">
-        <div class="console-top">
-          <div>
-            <h2>Run an analysis</h2>
-            <p>Start with the sample portfolio, or use live data from a wallet or a single token.</p>
+      <section class="analyze" id="analyze">
+        <ol class="journey" aria-label="How this works">
+          <li><span>01</span> See the gap</li>
+          <li><span>02</span> Decide what to sell</li>
+          <li><span>03</span> Understand why</li>
+        </ol>
+
+        <div class="controls">
+          <div class="control-head">
+            <h2>Start an analysis</h2>
+            <label class="quote-toggle">
+              <input type="checkbox" id="includeQuote" checked />
+              <span>Cross-check with a live Jupiter quote</span>
+            </label>
           </div>
-          <label class="quote-toggle">
-            <input type="checkbox" id="includeQuote" checked />
-            <span>Cross-check with live Jupiter quote</span>
-          </label>
-        </div>
 
-        <div class="tabs" role="tablist" aria-label="Analysis mode">
-          <button class="tab active" role="tab" aria-selected="true" data-mode="sample">Sample portfolio</button>
-          <button class="tab" role="tab" aria-selected="false" data-mode="wallet">Solana wallet</button>
-          <button class="tab" role="tab" aria-selected="false" data-mode="token">Single position</button>
-        </div>
-
-        <div class="panel active" data-panel="sample">
-          <p>A concentrated long-tail portfolio: TRUMP, USELESS, geeg, SOL and JUP. No wallet needed.</p>
-          <button class="primary" data-run>Analyze sample portfolio</button>
-        </div>
-
-        <div class="panel" data-panel="wallet">
-          <div class="input-row">
-            <input id="walletInput" type="text" spellcheck="false" placeholder="Solana wallet address (base58)" aria-label="Solana wallet address" />
-            <button class="ghost" id="connectBtn">Connect Phantom</button>
-            <button class="primary" data-run>Analyze wallet</button>
+          <div class="tabs" role="tablist" aria-label="Analysis mode">
+            <button class="tab active" role="tab" aria-selected="true" data-mode="sample">Sample portfolio</button>
+            <button class="tab" role="tab" aria-selected="false" data-mode="wallet">Wallet address</button>
+            <button class="tab" role="tab" aria-selected="false" data-mode="token">One position</button>
           </div>
-          <p class="hint">Wallet balances come from CoinGecko's Analyst endpoint when a key is configured, otherwise from Solana RPC. Top 12 priced positions are analyzed.</p>
-        </div>
 
-        <div class="panel" data-panel="token">
-          <div class="input-row">
-            <input id="mintInput" type="text" spellcheck="false" placeholder="Token mint (base58)" aria-label="Token mint" />
-            <input id="sizeInput" type="number" min="1" step="1000" value="10000" aria-label="Position size in USD" />
-            <button class="primary" data-run>Analyze position</button>
+          <div class="panel active" data-panel="sample">
+            <p>Five Solana positions: TRUMP, USELESS, geeg, SOL and JUP. Nothing to connect.</p>
+            <button class="primary" data-run>Run sample analysis</button>
           </div>
-          <p class="hint">Position size is in USD. Pool depth and security data come from CoinGecko / GeckoTerminal.</p>
-        </div>
 
-        <div class="error" id="errorBox" role="alert" hidden></div>
+          <div class="panel" data-panel="wallet">
+            <div class="input-row">
+              <input id="walletInput" type="text" spellcheck="false" placeholder="Solana wallet address" aria-label="Solana wallet address" />
+              <button class="secondary" id="connectBtn">Connect Phantom</button>
+              <button class="primary" data-run>Analyze wallet</button>
+            </div>
+            <p class="hint">Balances come from CoinGecko's Analyst endpoint when configured, otherwise from Solana RPC. We analyze the 12 largest priced positions.</p>
+          </div>
+
+          <div class="panel" data-panel="token">
+            <div class="input-row">
+              <input id="mintInput" type="text" spellcheck="false" placeholder="Token mint" aria-label="Token mint" />
+              <input id="sizeInput" type="number" min="1" step="1000" value="10000" aria-label="Position size in USD" />
+              <button class="primary" data-run>Analyze position</button>
+            </div>
+            <p class="hint">Position size is in USD. Pool depth and security data come from CoinGecko.</p>
+          </div>
+
+          <div class="error" id="errorBox" role="alert" hidden></div>
+        </div>
       </section>
 
       <section id="results" hidden>
-        <div class="section-head">
+        <div class="section-bar">
           <h2>The X-Ray</h2>
           <span id="metaLine"></span>
         </div>
 
-        <div class="summary-grid" id="summaryCards"></div>
+        <div class="summary-strip" id="summaryCards"></div>
         <div class="notices" id="notices" hidden></div>
 
         <div class="plan-bar">
-          <div><strong>Need to raise cash?</strong><span>We pick which bags to sell, cheapest first.</span></div>
-          <input id="targetInput" type="number" min="1" step="1000" placeholder="Target USD" aria-label="Target USD to raise" />
-          <button class="ghost" id="planBtn">Build exit plan</button>
+          <div class="plan-intro">
+            <h3>Need to raise cash?</h3>
+            <p>We sell the cheapest positions first and show exactly what you would receive.</p>
+          </div>
+          <div class="plan-actions">
+            <input id="targetInput" type="number" min="1" step="1000" placeholder="Amount in USD" aria-label="Amount of USD to raise" />
+            <button class="secondary" id="planBtn">Build exit plan</button>
+          </div>
         </div>
         <div class="plan-result" id="planResult" hidden></div>
 
-        <div class="result-layout">
-          <div class="card table-card">
-            <div class="card-title"><h3>Holdings</h3><span>Click a row for the exit curve</span></div>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Token</th><th>Paper</th><th>Realizable</th><th>Exit cost</th><th>Pool TVL</th><th>Risk</th>
-                  </tr>
-                </thead>
-                <tbody id="holdingsBody"></tbody>
-              </table>
-            </div>
+        <div class="holdings-block">
+          <div class="table-head">
+            <h3>Holdings</h3>
+            <span>Select a row to see its exit curve</span>
           </div>
-
-          <aside class="card detail-card" id="detailCard">
-            <div class="empty-detail">Select a holding to inspect its exit curve, pools and token security.</div>
-          </aside>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Token</th><th>Paper</th><th>Realizable</th><th>Exit cost</th><th>Pool TVL</th><th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsBody"></tbody>
+            </table>
+          </div>
+          <div class="detail-drawer" id="detailCard" hidden></div>
         </div>
 
-        <div class="results-footer">
-          <button class="ghost" id="shareBtn">↓ Download share card</button>
-          <span class="attribution"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a> · <span id="gtFooter"><a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">On-chain data by GeckoTerminal</a> in public mode · </span>quotes by Jupiter</span>
+        <div class="results-foot">
+          <button class="secondary" id="shareBtn">Download share card</button>
+          <span class="attribution">
+            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>,
+            <span id="gtFooter"><a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">on-chain data by GeckoTerminal</a> in public mode,</span>
+            quotes by Jupiter
+          </span>
         </div>
       </section>
 
-      <section id="methodology" class="methodology">
-        <div class="section-head"><h2>How the number is made</h2><span>Read this before trusting it</span></div>
+      <section id="method" class="method">
+        <div class="section-bar">
+          <h2>How the number is made</h2>
+          <span>Read this before trusting it</span>
+        </div>
         <div class="method-grid">
-          <article class="card">
-            <span class="method-num">01</span>
+          <article>
             <h3>Model</h3>
-            <p>Each pool is a constant-product curve. Your sell is split into 400 chunks and routed to the pool with the best marginal USD output. Pool fees are per DEX (0.05%–1%).</p>
+            <p>Each pool is a constant-product curve. A sell is split into 400 chunks and routed to the pool with the best marginal output. Fees are per DEX, from 0.05% to 1%.</p>
           </article>
-          <article class="card">
-            <span class="method-num">02</span>
+          <article>
             <h3>Conservative</h3>
-            <p>We halve every pool's sell-side reserve. Concentrated liquidity, locked liquidity, fragmentation and MEV mean indexed TVL is not the same as executable depth.</p>
+            <p>We halve every pool's sell-side reserve. Concentrated liquidity, locked liquidity and MEV mean indexed TVL is not executable depth.</p>
           </article>
-          <article class="card">
-            <span class="method-num">03</span>
+          <article>
             <h3>Executable</h3>
-            <p>A live Jupiter quote is our reality check. When the model and route disagree we show both — the gap is the product, not a bug. Large sells can consume 30%+ of a thin pool.</p>
+            <p>A live Jupiter quote is the reality check. When the model and the route disagree we show both; the gap is the finding. Large sells can consume 30% or more of a thin pool.</p>
           </article>
-          <article class="card">
-            <span class="method-num">04</span>
+          <article>
             <h3>Limits</h3>
-            <p>Quotes are point-in-time, not guarantees. CLMM/DLMM pools are not constant-product; reserves can be stale; priority fees and slippage are not fully modelled. Not financial advice.</p>
+            <p>Quotes are point-in-time, not guarantees. CLMM and DLMM pools are not constant-product, reserves can be stale, and priority fees are not fully modelled. Not financial advice.</p>
           </article>
         </div>
-        <p class="method-foot">Primary data: CoinGecko Pro API — wallet balances, token info, pool reserves, holders and volume. Keyless fallback: GeckoTerminal + Solana RPC + Jupiter prices.</p>
+        <p class="method-foot">Primary data comes from the CoinGecko Pro API: wallet balances, token information, pool reserves, holders and volume. Without a key the app uses GeckoTerminal, Solana RPC and Jupiter prices.</p>
       </section>
     </main>
 
-    <footer>
-      <span>Built for the Long Tail hackathon · Trading &amp; Financial Markets</span>
-      <span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a> · Not financial advice</span>
+    <footer class="site-foot">
+      <span>Built for the Long Tail hackathon, Trading and financial markets</span>
+      <span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>. Not financial advice.</span>
     </footer>
 
     <script type="module" src="/app.js"></script>

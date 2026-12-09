@@ -78,7 +78,7 @@ async function runAnalysis(button) {
     if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
     if (!data.holdings?.length) throw new Error("No analyzable positions were found.");
     state.result = data;
-    state.selected = 0;
+    state.selected = -1;
     $("#planResult").hidden = true;
     render();
     $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -94,11 +94,13 @@ function render() {
   const { summary, holdings, notices, source, generatedAt } = state.result;
   $("#heroPaper").textContent = money(summary.paperUsd);
   $("#heroReal").textContent = money(summary.realizableUsd);
-  $("#heroCost").textContent = `${pct(summary.exitCostPct)}` +
-    (summary.exitCostUsd ? ` · ${money(summary.exitCostUsd)}` : "");
+  $("#heroCost").textContent = `${pct(summary.exitCostPct)} lost to exit`;
+  const ratio = summary.paperUsd > 0 ? Math.max(0, Math.min(1, summary.realizableUsd / summary.paperUsd)) : 0;
+  $("#gaugeFill").style.width = summary.paperUsd > 0 ? `${ratio * 100}%` : "0%";
+  $("#gaugeLoss").style.width = summary.paperUsd > 0 ? `${(1 - ratio) * 100}%` : "0%";
   $("#results").hidden = false;
   $("#metaLine").textContent =
-    `${source.market} · ${source.balances} · ${new Date(generatedAt).toLocaleTimeString()}`;
+    `${source.market}, ${source.balances}, ${new Date(generatedAt).toLocaleTimeString()}`;
 
   const cards = [
     ["Paper value", money(summary.paperUsd), "last-price mark-to-market", ""],
@@ -146,9 +148,10 @@ function render() {
       state.selected = Number(row.dataset.index);
       $$("#holdingsBody tr").forEach((r) => r.classList.toggle("selected", r === row));
       renderDetail();
+      $("#detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }),
   );
-  renderDetail();
+  $("#detailCard").hidden = true;
 }
 
 function curveSvg(h) {
@@ -172,8 +175,8 @@ function curveSvg(h) {
   const grid = [0, 0.5, 1]
     .map((f) => {
       const gy = y(maxDisc * f);
-      return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#24342d" stroke-width="1"/>
-        <text x="${left - 6}" y="${gy + 3}" text-anchor="end" fill="#698077" font-size="9" font-family="monospace">${Math.round(maxDisc * f)}%</text>`;
+      return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#c8d4d1" stroke-width="1"/>
+        <text x="${left - 6}" y="${gy + 3}" text-anchor="end" fill="#4a5f5b" font-size="9" font-family="monospace">${Math.round(maxDisc * f)}%</text>`;
     })
     .join("");
 
@@ -188,75 +191,87 @@ function curveSvg(h) {
 
   const exec =
     h.executableDiscountPct != null
-      ? `<line x1="${left}" y1="${y(h.executableDiscountPct)}" x2="${width - right}" y2="${y(h.executableDiscountPct)}" stroke="#ff6b57" stroke-width="1.5" stroke-dasharray="5 4"/>
-         <text x="${width - right}" y="${y(h.executableDiscountPct) - 4}" text-anchor="end" fill="#ff6b57" font-size="9" font-family="monospace">exec ${h.executableDiscountPct.toFixed(1)}%</text>`
+      ? `<line x1="${left}" y1="${y(h.executableDiscountPct)}" x2="${width - right}" y2="${y(h.executableDiscountPct)}" stroke="#c4452c" stroke-width="1.5" stroke-dasharray="5 4"/>
+         <text x="${width - right}" y="${y(h.executableDiscountPct) - 4}" text-anchor="end" fill="#c4452c" font-size="9" font-family="monospace">exec ${h.executableDiscountPct.toFixed(1)}%</text>`
       : "";
 
   const xLabels = [0, maxSize / 2, maxSize]
-    .map((v) => `<text x="${x(v)}" y="${height - 8}" text-anchor="middle" fill="#698077" font-size="9" font-family="monospace">${money(v)}</text>`)
+    .map((v) => `<text x="${x(v)}" y="${height - 8}" text-anchor="middle" fill="#4a5f5b" font-size="9" font-family="monospace">${money(v)}</text>`)
     .join("");
 
   return `<div class="chart-wrap">
     <div class="chart-title">Exit cost vs. position size</div>
     <svg class="chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Exit cost curve">
       ${grid}${xLabels}
-      ${line("conservativeDiscountPct", "#ffc857")}
-      ${line("modelDiscountPct", "#4bcc00")}
+      ${line("conservativeDiscountPct", "#a8791f")}
+      ${line("modelDiscountPct", "#0e7a46")}
       ${exec}
     </svg>
-    <div class="legend"><span><i style="background:#4bcc00"></i>model</span><span><i style="background:#ffc857"></i>conservative</span><span><i style="background:#ff6b57"></i>executable</span></div>
+    <div class="legend"><span><i style="background:#0e7a46"></i>model</span><span><i style="background:#a8791f"></i>conservative</span><span><i style="background:#c4452c"></i>executable</span></div>
   </div>`;
 }
 
 function renderDetail() {
   const h = state.result?.holdings?.[state.selected];
   const target = $("#detailCard");
-  if (!h) {
-    target.innerHTML = '<div class="empty-detail">Select a holding to inspect its exit curve, pools and token security.</div>';
-    return;
-  }
-  if (h.unanalyzable) {
-    target.innerHTML = `<div class="detail-head"><div><h3>${esc(h.symbol)}</h3><div class="detail-sub">${esc(shortMint(h.mint))}</div></div></div>
-      <p class="error">${esc(h.error ?? "No data")}</p>
-      <a class="detail-sub" href="${esc(h.explorerUrl)}" target="_blank" rel="noopener">View on Solana Explorer ↗</a>`;
-    return;
-  }
+  if (!h) return;
+  target.hidden = false;
 
-  const flags = h.flags ?? [];
-  const sec = h.security ?? {};
-  const pools = h.pools ?? [];
-  target.innerHTML = `
-    <div class="detail-head">
-      ${h.image ? `<img src="${esc(h.image)}" alt="" loading="lazy" />` : ""}
-      <div><h3>${esc(h.symbol)}</h3>
-        <div class="detail-sub">${esc(shortMint(h.mint))} · <a href="${esc(h.explorerUrl)}" target="_blank" rel="noopener">Explorer ↗</a></div>
+  const closeButton = '<button class="close-detail" type="button" aria-label="Close position details">Close details</button>';
+  if (h.unanalyzable) {
+    target.innerHTML = `<div class="detail-top"><div><h3>${esc(h.symbol)}</h3>
+        <div class="detail-sub">${esc(shortMint(h.mint))}</div></div>${closeButton}</div>
+      <p class="error">${esc(h.error ?? "No data")}</p>
+      <a class="detail-sub" href="${esc(h.explorerUrl)}" target="_blank" rel="noopener">View on Solana Explorer</a>`;
+  } else {
+    const flags = h.flags ?? [];
+    const sec = h.security ?? {};
+    const pools = h.pools ?? [];
+    target.innerHTML = `
+      <div class="detail-top">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${h.image ? `<img src="${esc(h.image)}" alt="" loading="lazy" />` : ""}
+          <div><h3>${esc(h.symbol)}</h3>
+            <div class="detail-sub">${esc(shortMint(h.mint))}, <a href="${esc(h.explorerUrl)}" target="_blank" rel="noopener">Explorer</a></div>
+          </div>
+        </div>
+        ${closeButton}
       </div>
-    </div>
-    ${curveSvg(h)}
-    <div class="mini-grid">
-      <div class="mini"><span>Paper</span><strong>${money(h.paperUsd)}</strong></div>
-      <div class="mini"><span>Realizable</span><strong class="green">${money(h.realizableUsd)}</strong></div>
-      <div class="mini"><span>Model exit cost</span><strong class="red">${pct(h.discountPct)}</strong></div>
-      <div class="mini"><span>Conservative</span><strong>${pct(h.conservativeDiscountPct)}</strong></div>
-    </div>
-    <div class="flag-list">
-      ${flags.length ? flags.map((f) => `<span class="flag ${f.severity === "danger" ? "danger" : ""}">${esc(f.label)}</span>`).join("") : '<span class="flag">No flags</span>'}
-    </div>
-    <div class="chart-title">Token security · CoinGecko</div>
-    <div class="mini-grid">
-      <div class="mini"><span>Holders</span><strong>${sec.holders ? sec.holders.toLocaleString() : "—"}</strong></div>
-      <div class="mini"><span>Top 10</span><strong>${pct(sec.top10Pct)}</strong></div>
-      <div class="mini"><span>GT score</span><strong>${sec.gtScore ?? "—"}</strong></div>
-      <div class="mini"><span>Mint / freeze</span><strong>${esc(sec.mintAuthority ?? "—")} / ${esc(sec.freezeAuthority ?? "—")}</strong></div>
-    </div>
-    <div class="chart-title">Deepest pools</div>
-    <div class="pool-list">
-      ${pools.length ? pools.slice(0, 5).map((p) => `<div class="pool-row"><span class="pool-name">${esc(p.name)} · ${esc(p.dex)}</span><span class="pool-val">${money(p.reserveUsd)}</span></div>`).join("") : '<div class="pool-row muted">No pools indexed</div>'}
-    </div>
-    <div class="quote-line">
-      <strong>Executable quote:</strong> ${h.executableUsd != null ? `${money(h.executableUsd)} (${pct(h.executableDiscountPct)} cost, ${pct(h.executableImpactPct)} impact)` : esc(h.quoteError ?? "unavailable")}
-      ${h.route?.length ? `<br /><span>Route: ${esc(h.route.join(" → "))}</span>` : ""}
-    </div>`;
+      <div class="detail-grid">
+        <div>${curveSvg(h)}
+          <div class="mini-grid">
+            <div class="mini"><span>Paper</span><strong>${money(h.paperUsd)}</strong></div>
+            <div class="mini"><span>Realizable</span><strong class="green">${money(h.realizableUsd)}</strong></div>
+            <div class="mini"><span>Model exit cost</span><strong class="red">${pct(h.discountPct)}</strong></div>
+            <div class="mini"><span>Conservative</span><strong>${pct(h.conservativeDiscountPct)}</strong></div>
+          </div>
+          <div class="flags">
+            ${flags.length ? flags.map((f) => `<span class="flag ${f.severity === "danger" ? "danger" : ""}">${esc(f.label)}</span>`).join("") : '<span class="flag">No flags</span>'}
+          </div>
+        </div>
+        <div>
+          <p class="chart-title">Token security, CoinGecko</p>
+          <div class="mini-grid">
+            <div class="mini"><span>Holders</span><strong>${sec.holders ? sec.holders.toLocaleString() : "—"}</strong></div>
+            <div class="mini"><span>Top 10</span><strong>${pct(sec.top10Pct)}</strong></div>
+            <div class="mini"><span>GT score</span><strong>${sec.gtScore ?? "—"}</strong></div>
+            <div class="mini"><span>Mint / freeze</span><strong>${esc(sec.mintAuthority ?? "—")}, ${esc(sec.freezeAuthority ?? "—")}</strong></div>
+          </div>
+          <p class="chart-title">Deepest pools</p>
+          <div class="pool-list">
+            ${pools.length ? pools.slice(0, 5).map((p) => `<div class="pool-row"><span class="pool-name">${esc(p.name)}, ${esc(p.dex)}</span><span class="pool-val">${money(p.reserveUsd)}</span></div>`).join("") : '<div class="pool-row muted">No pools indexed</div>'}
+          </div>
+        </div>
+      </div>
+      <div class="quote-line">
+        <strong>Executable quote:</strong> ${h.executableUsd != null ? `${money(h.executableUsd)} (${pct(h.executableDiscountPct)} cost, ${pct(h.executableImpactPct)} impact)` : esc(h.quoteError ?? "unavailable")}
+        ${h.route?.length ? `<br /><span>Route: ${esc(h.route.join(" to "))}</span>` : ""}
+      </div>`;
+  }
+  $(".close-detail", target).addEventListener("click", () => {
+    target.hidden = true;
+    $$("#holdingsBody tr").forEach((r) => r.classList.remove("selected"));
+  });
 }
 
 function renderPlan(plan) {

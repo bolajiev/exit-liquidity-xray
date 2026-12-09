@@ -105,7 +105,11 @@ Screenshots (captured from the running app with headless Chromium, no browser er
 [`docs/01-landing.png`](docs/01-landing.png) ·
 [`docs/02-portfolio.png`](docs/02-portfolio.png) ·
 [`docs/02b-exit-plan.png`](docs/02b-exit-plan.png) ·
-[`docs/03-token-detail.png`](docs/03-token-detail.png).
+[`docs/03-token-detail.png`](docs/03-token-detail.png) ·
+[`docs/04-mobile-landing.png`](docs/04-mobile-landing.png) ·
+[`docs/05-mobile-results.png`](docs/05-mobile-results.png).
+
+The interface uses a light "liquidity depth" design: a serif editorial headline, a depth gauge that shows the realizable share of the portfolio, hairline-separated summary figures, and an inline expandable position drawer. It was redesigned on 9 Dec after feedback that the first version felt templated and gloomy.
 
 Enable Jupiter impact is what makes the TRUMP vs SOL contrast visceral: **32% vs 0.01%**. The demo script is: show the headline, run the sample, drill into geeg (thin pool, young tokens, 69% model cost), then click TRUMP and SOL to explain why TVL is not depth, finish on the Method page and share card.
 

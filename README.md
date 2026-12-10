@@ -1,111 +1,154 @@
-# Long Tail 2026 — research & build workspace
+# Exit Liquidity X-Ray
 
-Research on the **Long Tail: A Solana Hackathon** by CoinGecko API × Superteam, and a validated product direction for it.
+> **Connect a Solana wallet and see what your portfolio is actually worth if you sold it today — not the number your tracker shows.**
 
-> **TL;DR:** It is a real 14-day hackathon (1–15 Dec 2026) with **$31,250 USDC + $90,432 in API plans + 8 Seeker phones**, 25 winners (5 per track across 5 tracks). The best fit for us is **Exit Liquidity X-Ray** in the **Trading & Financial Markets** track: connect a Solana wallet and show what the portfolio is *actually* worth if sold, not just its mark-to-market value. Live spike: a $10k micro-cap position realized **$5,730 (42.7% exit cost)**; a $10k deep-token position cost **0.05%**. **The MVP is now built in [`app/`](app/README.md).**
+Built for the **Long Tail: A Solana Hackathon** by CoinGecko API × Superteam, in the **Trading & Financial Markets with CoinGecko Data** track. Build window 1–15 Dec 2026.
 
-## Read in this order
+**Live app:** https://exit-liquidity-xray.vercel.app  
+**Demo video:** [`app/docs/demo-v3.mp4`](app/docs/demo-v3.mp4) (1:48, natural voiceover, subtitles)  
+**Analyzer:** https://exit-liquidity-xray.vercel.app/#/analyze
 
-| File | What it answers |
-|---|---|
-| [`research/long-tail-hackathon.md`](research/long-tail-hackathon.md) | Full dossier: dates, prizes, rules, track analysis, API map, gap analysis, scoring, recommendation, 14-day plan, submission checklist |
-| [`research/tracks.json`](research/tracks.json) | Machine-readable track data (slugs, rewards, deadlines, official ideas, judge lens, recipes) |
-| [`research/exit-liquidity-spike.md`](research/exit-liquidity-spike.md) | Feasibility spike: method, live results, interpretation, limitations |
-| [`spike/exit-liquidity.mjs`](spike/exit-liquidity.mjs) | Runnable Node script: model + live Jupiter cross-check |
-| [`spike/results.json`](spike/results.json) | Raw output captured 1 Dec 2026 19:32 UTC |
+---
 
-## The opportunity at a glance
+## The problem
 
-| Item | Detail |
-|---|---|
-| Build window | 1–15 Dec 2026 |
-| Deadline | 15 Dec 2026, 23:59:59 UTC |
-| Results | 22 Dec 2026 |
-| Cash | $31,250 USDC (top 3 per track only) |
-| API plans | $90,432 (1-year Lite for 1st–3rd; Analyst for 4th–5th) |
-| Devices | 8 Seeker phones (Seeker Mobile track, top 5 teams) |
-| Winners | 25 (5 per track) |
-| Tracks | Trading, AI Agents, Consumer, Analytics, Seeker Mobile |
-| Free access | Analyst plan (500k calls, 500 RPM) until 31 Dec; **claim by 12 Dec** |
-| Submission | Public GitHub repo + ≤3-min demo video + Earn form; **HUMAN_ONLY** |
+Portfolio trackers mark a position at the last trade. That price is only valid for small sells. A $300,000 position in a shallow pool cannot exit at the mark: a live Jupiter route on TRUMP showed roughly **32% price impact**, while $100,000 of SOL cost about **0.01%**. Pool TVL is not executable depth.
 
-### Prize math per track
+Exit Liquidity X-Ray answers two questions:
 
-| Place | USDC | Plan | Total value |
-|---|---:|---|---:|
-| 1st | $3,000 | 1-year Lite ($5,988) | $8,988 |
-| 2nd | $2,000 | 1-year Lite ($5,988) | $7,988 |
-| 3rd | $1,250 | 1-year Lite ($5,988) | $7,238 |
-| 4th | $0 | 1-year Analyst ($1,548) | $1,548 |
-| 5th | $0 | 1-year Analyst ($1,548) | $1,548 |
+1. **What would my portfolio actually return if I sold it now?**
+2. **If I need $X in cash, which bags should I sell first?**
 
-## Recommendation
+The sample portfolio shows paper **$750,000** versus realizable **~$675,000** — an exit cost near **10%** before a single token is sold.
 
-**Build Exit Liquidity X-Ray for the Trading track.**
+---
 
-- **One-liner:** "Connect a Solana wallet and see what your portfolio is actually worth if you tried to sell it today."
-- **Why it wins:** it is not one of the 20 official prompts; CoinGecko wallet/token/pool data is the core; it is deterministic and judge-runnable; Solana wallet connect + onchain data; the demo has a visceral "paper vs real" number; the track lens is literally "are the numbers right, and is the risk handled?"
-- **Core data:** CoinGecko `/onchain/wallets/{address}/balances?networks=solana` (Analyst), token info (mint/freeze authority, top holders), token pools (reserves, volume, DEX), trades for calibration.
-- **Trust layer:** show a range — model, conservative (50% depth haircut), and live Jupiter executable quote. Explain the gap.
+## What it does
 
-### Live spike headline
+- **Three real screens:** landing (`/`), working analyzer (`#/analyze`) and methodology (`#/method`).
+- **Three analysis modes:** sample portfolio, Solana wallet (paste address or connect Phantom), or a single token mint at a chosen USD size.
+- **Portfolio summary:** paper value, realizable value, 50%-depth conservative case, live executable quote, exit cost and share that can exit within 2% impact.
+- **Per-token detail:** exit curve versus position size, deepest pools, DEX fees, holder concentration, GT score, mint/freeze authority and risk flags.
+- **Capital-raising plan:** enter an amount, and the app sells chunks from the cheapest positions first. In the demo, raising $250,000 avoids the 69%-cost token entirely.
+- **Share card:** download a PNG with the headline numbers and attribution.
 
-| Token | Position | Model cost | Conservative | Jupiter executable |
-|---|---:|---:|---:|---:|
-| TRUMP | $500,000 | 5.67% | 10.34% | **28.86%** |
-| USELESS | $500,000 | 12.07% | 20.83% | **22.49%** |
-| geeg | $10,000 | 20.82% | 33.08% | **42.70%** |
-| TRUMP | $10,000 | 0.41% | 0.53% | **0.05%** |
+---
 
-The gap between pool TVL and executable depth is the product.
+## Quick start
 
-## Build status (8 Dec 2026)
-
-The MVP described above is implemented in [`app/`](app/README.md): a zero-dependency Node server plus a browser UI with sample-portfolio, wallet and single-token modes, exit-curve drill-down, risk flags, share card and methodology. `npm test` passes 16/16 and all three API modes were verified against live data. With no API key it runs on GeckoTerminal + Solana RPC + Jupiter; setting `COINGECKO_API_KEY` switches balances and market data to the Analyst plan. The Analyst key has since been configured locally and verified: a real 12-position wallet worth $296.3M analyzed with zero fallback notices (5.14% modeled exit cost). **Live app:** https://exit-liquidity-xray.vercel.app · **Repo:** https://github.com/bolajiev/exit-liquidity-xray · **Demo video:** [`app/docs/demo-v3.mp4`](app/docs/demo-v3.mp4).
-
-Note: the official brief changed after the 1 Dec research — it now lists **five tracks** (Seeker Mobile was added), **$31,250 USDC**, **$90,432 in API plans** and 8 Seeker phones. The product recommendation is unchanged in track, but the 8 Dec [competitive scan](research/competitive-landscape.md) found the exit-liquidity one-liner is now crowded; the app therefore leads with a **target-raise exit plan** (which bags to sell, in what order), proper CoinGecko/GeckoTerminal attribution, and a working Analyst-key integration.
-
-The user should do the two time-sensitive steps first:
-
-1. Create/complete the Superteam Earn profile.
-2. Claim the Analyst key at <https://tally.so/r/4arjxO> (deadline **12 Dec, 23:59 UTC**).
-
-## Why it is worth doing even if we do not win
-
-- **Free data access:** the Analyst key (500k calls, 500 RPM until 31 Dec) is enough to validate a paid product; 4th/5th place extends it a year.
-- **A portfolio piece:** a live exit-liquidity analyzer with real numbers is a stronger credential than another dashboard.
-- **A reusable product:** the same pipeline can become a risk API for funds/DAOs, a liquidity newsletter, or a wallet integration.
-- **Distribution:** build-in-public posts tagging @coingecko_api and @superteam reach the sponsor and the Solana community.
-- **A data moat:** pool-depth snapshots and exit-curve calibration improve over time; the hackathon is day one.
-
-## Run the spike
+No dependencies, no build step. Node 22+.
 
 ```bash
-node spike/exit-liquidity.mjs --demo --save
-# custom token:
-node spike/exit-liquidity.mjs <mint> 10000 100000
+cd app
+npm start          # http://localhost:3000
+npm test           # 16 unit tests
 ```
 
-No dependencies. Node 22+. Uses the public GeckoTerminal API and Jupiter quote API; the production build should use the CoinGecko Analyst key.
+The app works without a key using CoinGecko's public GeckoTerminal API, Solana public RPC and Jupiter prices. The header status pill shows the active data mode.
 
-## What only the user can do
+To use the Analyst plan:
 
-These are the hard blockers; an agent can research and build, but cannot complete them:
+```bash
+cp .env.example .env
+# set COINGECKO_API_KEY=...
+npm start
+```
 
-1. **Create/complete a Superteam Earn profile** (the key form asks for it).
-2. **Claim the Analyst key by 12 Dec 23:59 UTC:** <https://tally.so/r/4arjxO>.
-3. **Confirm eligibility** against CoinGecko's excluded-countries list.
-4. **Create the public GitHub repo** (or authorize a push).
-5. **Record/upload the 3-minute demo video.**
-6. **Post on X** and tag @coingecko_api and @superteam.
-7. **Submit on Earn before 15 Dec 23:59 UTC** (listing is `HUMAN_ONLY`).
+With a key, wallet balances and token/pool/holder data come from `https://pro-api.coingecko.com/api/v3` using the `x-cg-pro-api-key` header. `.env` is gitignored; never commit a key.
 
-## Sources
+---
 
-- Hackathon: <https://superteam.fun/earn/hackathon/long-tail>
-- Track API: <https://superteam.fun/api/hackathon/long-tail>
-- Builder Kit: <https://faint-thicket-5vqq.here.now/>
-- CoinGecko endpoints: <https://docs.coingecko.com/reference/endpoint-overview>
-- Wallet balances: <https://docs.coingecko.com/reference/wallet-token-balances>
-- Excluded countries: <https://support.coingecko.com/hc/en-us/articles/51759637961881-Excluded-Countries-List>
-- Attribution: <https://brand.coingecko.com/resources/attribution-guide>
+## How CoinGecko API is used
+
+CoinGecko data drives the product — the exit number cannot be produced without it.
+
+| Product function | Endpoint | Plan |
+|---|---|---|
+| Wallet holdings on Solana | `/onchain/wallets/{address}/balances?networks=solana&sort=value_usd_desc` | Analyst |
+| Token metadata, decimals, GT score, holders, top-10 concentration, mint/freeze authority | `/onchain/networks/solana/tokens/{mint}/info` | paid |
+| Pool reserves, prices, 24h volume, DEX, pool age | `/onchain/networks/solana/tokens/{mint}/pools` | paid |
+| Keyless fallback for market data | `https://api.geckoterminal.com/api/v2/networks/solana/tokens/{mint}/pools` and `/info` | public |
+
+Requests are cached by TTL (pools 5 min, token info 10 min, balances 90 s, quotes 30 s) with in-flight de-duplication to stay within rate limits.
+
+---
+
+## How Solana is used
+
+- Connect **Phantom** (`window.solana.connect()`) or paste any Solana address.
+- Read SPL Token and Token-2022 accounts from Solana mainnet RPC (or CoinGecko's Solana balances endpoint when keyed), plus native SOL, and rank the largest priced positions.
+- Analyze real Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, Pump.fun) with their actual fee tiers.
+- Link every position to Solana Explorer.
+- Cross-check the model with a live **Jupiter `/swap/v1/quote`** route to USDC.
+
+---
+
+## The model
+
+Each pool is treated as a constant-product curve derived from indexed USD reserves and price. A sell is split into 400 chunks and routed to the pool with the best marginal USD output, net of the DEX fee.
+
+Three figures are shown:
+
+1. **Model** — full indexed depth.
+2. **Conservative** — 50% haircut on sell-side reserves for concentrated/locked liquidity, fragmentation and MEV.
+3. **Executable** — live Jupiter quote. The quote's price impact is backed out before comparing reference prices; if they differ by more than 20%, the quote is rejected and the UI explains why.
+
+Quotes are point-in-time, not guarantees. CLMM/DLMM pools are not constant-product; reserves can be stale; priority fees and slippage are not fully modelled. **Not financial advice.** The full explanation is on the in-app Method screen.
+
+---
+
+## Demo
+
+- **Video:** [`app/docs/demo-v3.mp4`](app/docs/demo-v3.mp4) — 1:48, recorded from the deployed app, natural neural voiceover with embedded English subtitles.
+- **Script and voice notes:** [`app/docs/DEMO.md`](app/docs/DEMO.md)
+
+Screenshots:
+
+| | |
+|---|---|
+| [Landing](app/docs/01-landing.png) | [Portfolio results](app/docs/02-portfolio.png) |
+| [Exit plan](app/docs/02b-exit-plan.png) | [Token detail](app/docs/03-token-detail.png) |
+| [Mobile landing](app/docs/04-mobile-landing.png) | [Mobile results](app/docs/05-mobile-results.png) |
+
+---
+
+## Deployment
+
+The app is Vercel-ready. `api/index.mjs` exports the same request handler used locally, and `vercel.json` rewrites all routes to it.
+
+```bash
+cd app
+npx vercel login
+npx vercel link
+npx vercel env add COINGECKO_API_KEY production
+npx vercel --prod
+```
+
+Set `COINGECKO_API_KEY` as a server-side environment variable. Without it, the public fallback still works.
+
+---
+
+## Verification
+
+```bash
+cd app && npm test     # 16/16 passing
+```
+
+The production deployment responds at `/api/health` with `dataMode: coingecko-analyst` when the key is configured, and sample analysis completes without fallback notices. Desktop and mobile browser checks report zero console errors.
+
+---
+
+## Submission answers
+
+- **Track:** Trading & Financial Markets with CoinGecko Data.
+- **One-line pitch:** Connect a Solana wallet and see what your portfolio is actually worth if you tried to sell it today.
+- **What role does CoinGecko API play?** It supplies the wallet balances, token prices, DEX pool reserves and volume, and token security/holder data that drive every exit estimate; the product cannot render a number without it.
+- **How does your project use Solana?** Phantom wallet connection, real SPL token balances on Solana mainnet, Solana DEX liquidity and fees, Explorer links, and a live Jupiter executable quote.
+
+---
+
+## Attribution & disclaimer
+
+"Powered by CoinGecko" is shown prominently and linked in the app header, results footer, share card and this README. In keyless mode, "On-chain data by GeckoTerminal" is also shown and linked. Executable quotes come from Jupiter.
+
+Estimates are point-in-time and may differ from actual execution. **Not financial advice.**

@@ -1,6 +1,6 @@
 # Demo video
 
-[`demo-v2.mp4`](demo-v2.mp4) — 1:48, 1280×720, H.264/AAC with embedded English subtitles. This is the current recording, made after the UI was split into three screens and the landing spacing was tightened. The old `demo.mp4` is kept for reference; use `demo-v2.mp4` for the submission.
+[`demo-v3.mp4`](demo-v3.mp4) — 1:48, 1280×720, H.264/AAC with embedded English subtitles. This is the current recording, made directly from the deployed app after the UI was split into three screens and the landing spacing was tightened. It replaces the older files; use `demo-v3.mp4` for the submission.
 
 - **Footage:** a real headless-Chromium recording of the running app (sample run, capital-raising plan, token drill-downs, methodology). No slide deck, no mocked numbers, zero page/console errors.
 - **Voice:** Microsoft Edge neural voice `en-US-JennyNeural` via `edge-tts`, rate −3%. This is a natural-sounding synthesized voice, not a flat robotic one. If you prefer your own voice, record over the same script below.

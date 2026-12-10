@@ -4,7 +4,7 @@
 
 Built for the **Long Tail: A Solana Hackathon** by CoinGecko API × Superteam, in the **Trading & Financial Markets with CoinGecko Data** track. Build window 1–15 Dec 2026.
 
-**Live app:** https://exit-liquidity-xray.vercel.app · **Repo:** https://github.com/bolajiev/exit-liquidity-xray · **Demo video:** [`docs/demo-v2.mp4`](docs/demo-v2.mp4)
+**Live app:** https://exit-liquidity-xray.vercel.app · **Repo:** https://github.com/bolajiev/exit-liquidity-xray · **Demo video:** [`docs/demo-v3.mp4`](docs/demo-v3.mp4)
 
 ## Why this idea
 
@@ -99,7 +99,7 @@ Verified with a working **CoinGecko Analyst key** — all market data from `pro-
 
 Real-wallet check with Analyst balances: a 12-position wallet worth **$296.3M** produced a modeled exit cost of **5.14%**, with RAY/SLERF positions at ~29% and SOL at 2.5% — the portfolio-level contrast the product is built to surface.
 
-**Demo video:** [`docs/demo-v2.mp4`](docs/demo-v2.mp4) (1:48, natural neural voiceover, subtitles, real browser footage). Script and voice notes: [`docs/DEMO.md`](docs/DEMO.md).
+**Demo video:** [`docs/demo-v3.mp4`](docs/demo-v3.mp4) (1:48, natural neural voiceover, subtitles, real browser footage). Script and voice notes: [`docs/DEMO.md`](docs/DEMO.md).
 
 Screenshots (captured from the running app with headless Chromium, no browser errors):
 [`docs/01-landing.png`](docs/01-landing.png) ·
